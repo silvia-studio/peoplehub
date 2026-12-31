@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://mysql:3306/peoplehub?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${SPRING_DATASOURCE_USERNAME:peoplehub}
+    password: ${SPRING_DATASOURCE_PASSWORD:peoplehub}
+
+peoplehub:
+  demo-data: ${PEOPLEHUB_DEMO_DATA:false}
+  cors:
+    allowed-origins:
+      - ${PEOPLEHUB_ALLOWED_ORIGIN:*}

@@ -1,0 +1,49 @@
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: peoplehub
+      MYSQL_USER: peoplehub
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-peoplehub_change_me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_change_me}
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/peoplehub?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: peoplehub
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-peoplehub_change_me}
+      PEOPLEHUB_JWT_SECRET: ${PEOPLEHUB_JWT_SECRET:-change-this-jwt-secret-key-to-at-least-32-chars}
+      PEOPLEHUB_CRYPTO_KEY: ${PEOPLEHUB_CRYPTO_KEY:-MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=}
+      PEOPLEHUB_HASH_SALT: ${PEOPLEHUB_HASH_SALT:-change-this-hmac-salt}
+      PEOPLEHUB_DEMO_DATA: ${PEOPLEHUB_DEMO_DATA:-true}
+      PEOPLEHUB_STORAGE_DIR: /app/data/attachments
+    volumes:
+      - attachments_data:/app/data/attachments
+
+  web:
+    build: ./frontend/admin
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${WEB_PORT:-8088}:80"
+
+volumes:
+  mysql_data:
+  attachments_data:

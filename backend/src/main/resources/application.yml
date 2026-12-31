@@ -1,0 +1,52 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: peoplehub
+  datasource:
+    url: jdbc:h2:file:./data/peoplehub;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+peoplehub:
+  timezone: Asia/Shanghai
+  demo-data: ${PEOPLEHUB_DEMO_DATA:true}
+  jwt:
+    # 生产环境务必通过环境变量 PEOPLEHUB_JWT_SECRET 覆盖
+    secret: ${PEOPLEHUB_JWT_SECRET:peoplehub-dev-jwt-secret-key-change-me-in-production-2026}
+    access-ttl: 2h
+    refresh-ttl: 7d
+  crypto:
+    # AES-256 密钥（Base64 32 字节），生产环境务必通过环境变量覆盖
+    key: ${PEOPLEHUB_CRYPTO_KEY:MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=}
+    hash-salt: ${PEOPLEHUB_HASH_SALT:peoplehub-dev-hmac-salt-change-me}
+  storage:
+    dir: ${PEOPLEHUB_STORAGE_DIR:./data/attachments}
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+      - http://127.0.0.1:5173
