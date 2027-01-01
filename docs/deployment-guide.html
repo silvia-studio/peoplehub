@@ -1,0 +1,1535 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Java 前后端分离项目免费/低成本云端部署指南</title>
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const saved = localStorage.getItem("deploy-guide-theme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f8fafc, #0b1120);
+      --surface: light-dark(#ffffff, #111827);
+      --surface-2: light-dark(#f1f5f9, #1e293b);
+      --border: light-dark(#e2e8f0, #293548);
+      --border-strong: light-dark(#cbd5e1, #3b4b63);
+      --text: light-dark(#0f172a, #e2e8f0);
+      --muted: light-dark(#475569, #94a3b8);
+      --accent: light-dark(#2563eb, #60a5fa);
+      --accent-bg: light-dark(#eff6ff, #172554);
+      --success: light-dark(#059669, #34d399);
+      --success-bg: light-dark(#ecfdf5, #064e3b);
+      --warn: light-dark(#b45309, #fbbf24);
+      --warn-bg: light-dark(#fffbeb, #451a03);
+      --code-bg: light-dark(#0f172a, #020617);
+      --code-fg: #e2e8f0;
+      --code-border: light-dark(#1e293b, #1e293b);
+      --shadow: light-dark(0 1px 2px rgba(15, 23, 42, .05), 0 1px 3px rgba(0, 0, 0, .4));
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.12em 0.38em;
+      border-radius: 6px;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      flex: none;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+    .progress-pill {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    @media (min-width: 640px) { .progress-pill { display: inline-flex; } }
+    .progress-track {
+      width: 64px;
+      height: 6px;
+      background: var(--border-strong);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--success);
+      transition: width .25s ease;
+    }
+
+    .theme-group {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .theme-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .theme-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      font-weight: 600;
+    }
+
+    /* Page Shell */
+    .layout {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    @media (min-width: 980px) {
+      .layout { grid-template-columns: 230px minmax(0, 1fr); }
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      display: none;
+    }
+    @media (min-width: 980px) {
+      .sidebar {
+        display: block;
+        position: sticky;
+        top: 72px;
+        align-self: start;
+        max-height: calc(100vh - 96px);
+        overflow-y: auto;
+        padding-right: 8px;
+      }
+    }
+    .toc-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 0 0 10px 8px;
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 2px;
+    }
+    .toc-list a {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      border-left: 2px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--surface-2);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .toc-list a.active {
+      color: var(--accent);
+      background: var(--accent-bg);
+      border-left-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    .main { min-width: 0; display: grid; gap: 28px; }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3.2vw, 32px);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      max-width: 72ch;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    /* Section Card */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 76px;
+      min-width: 0;
+    }
+    @media (max-width: 639px) { .section-card { padding: 18px; } }
+    .section-card h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.3;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 8px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      flex: none;
+    }
+    .section-sub {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .section-card h3 {
+      margin: 20px 0 8px;
+      font-size: 16px;
+    }
+
+    /* Callouts */
+    .callout {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--accent);
+      background: var(--accent-bg);
+      font-size: 13.5px;
+      margin: 14px 0;
+    }
+    .callout.warn {
+      border-left-color: var(--warn);
+      background: var(--warn-bg);
+    }
+    .callout.success {
+      border-left-color: var(--success);
+      background: var(--success-bg);
+    }
+    .callout strong { color: var(--text); }
+
+    /* Interactive Config Bar */
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .field {
+      display: grid;
+      gap: 5px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .field input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+    }
+    .field input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    /* Checklist */
+    .checklist {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .check-item input[type="checkbox"] {
+      margin-top: 4px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--success);
+      flex: none;
+      cursor: pointer;
+    }
+    .check-item.done {
+      border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+      background: color-mix(in srgb, var(--success-bg) 45%, var(--bg));
+    }
+    .check-item.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .btn-subtle {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .btn-subtle:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      min-width: 560px;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      font-weight: 600;
+      white-space: nowrap;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    tr:last-child td { border-bottom: 0; }
+    .tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag.green { background: var(--success-bg); color: var(--success); }
+    .tag.blue { background: var(--accent-bg); color: var(--accent); }
+    .tag.amber { background: var(--warn-bg); color: var(--warn); }
+
+    /* Tabs (Modern Web Guidance pattern) */
+    .tabs { margin-top: 12px; }
+    .tablist {
+      display: flex;
+      overflow-x: auto;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      scroll-snap-type: inline proximity;
+      scrollbar-width: none;
+    }
+    .tablist::-webkit-scrollbar { display: none; }
+    .tablist [role="tab"] {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 16px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tablist [role="tab"]:hover { color: var(--text); }
+    .tablist [role="tab"][aria-selected="true"] { color: var(--accent); }
+    .tablist [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent);
+    }
+    .tab-panel-inner { padding-top: 16px; }
+
+    /* Code Blocks + Accessible Copy Button */
+    .code-wrap {
+      margin: 12px 0;
+      border-radius: var(--radius-sm);
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      overflow: hidden;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px;
+      color: #94a3b8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .code-wrap pre {
+      margin: 0;
+      padding: 14px;
+      overflow-x: auto;
+      color: var(--code-fg);
+      font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .code-wrap pre code {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .copy {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex: none;
+    }
+    .copy-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-inline-size: 28px;
+      min-block-size: 26px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
+      color: #e2e8f0;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    .copy-button:hover { background: rgba(255,255,255,0.16); }
+    .copy-button:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+    .copy-button .icon-check { display: none; }
+    .copy-button[data-copied] { border-color: #34d399; color: #34d399; }
+    .copy-button[data-copied] .icon-copy { display: none; }
+    .copy-button[data-copied] .icon-check { display: inline; }
+    .copy-button[data-failed] { border-color: #f87171; color: #f87171; }
+    .tip {
+      position: absolute;
+      inset-inline-end: calc(100% + 8px);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .15s;
+    }
+    .copy-button[data-copied] + .tip,
+    .copy-button[data-failed] + .tip { opacity: 1; }
+
+    /* Accordion (<details>) */
+    .accordion-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    [command="--toggle-all"][aria-expanded="true"] .expand,
+    [command="--toggle-all"][aria-expanded="false"] .collapse { display: none; }
+
+    .accordion details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      margin-bottom: 8px;
+      overflow: clip;
+    }
+    .accordion summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .accordion summary::-webkit-details-marker { display: none; }
+    .accordion summary::before {
+      content: "";
+      inline-size: 10px;
+      block-size: 10px;
+      flex-shrink: 0;
+      border-inline-end: 2px solid currentColor;
+      border-block-end: 2px solid currentColor;
+      transform: rotate(-45deg);
+      margin-inline-end: 2px;
+    }
+    .accordion details[open] > summary::before {
+      transform: rotate(45deg);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .accordion summary::before { transition: transform .2s ease; }
+      .accordion details::details-content {
+        interpolate-size: allow-keywords;
+        overflow: clip;
+        contain: layout;
+        transition: block-size .25s ease-in-out, content-visibility .25s allow-discrete;
+      }
+      .accordion details:not([open])::details-content { block-size: 0; }
+    }
+    .accordion summary:hover { background: var(--surface-2); }
+    .details-body {
+      padding: 0 14px 14px;
+      font-size: 13.5px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Ordered Steps */
+    .steps {
+      counter-reset: step;
+      list-style: none;
+      padding: 0;
+      margin: 12px 0;
+      display: grid;
+      gap: 12px;
+    }
+    .steps > li {
+      counter-increment: step;
+      position: relative;
+      padding-left: 34px;
+      font-size: 14px;
+    }
+    .steps > li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 2px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Diagram */
+    .diagram-wrap {
+      overflow-x: auto;
+      padding: 8px 0;
+    }
+    .diagram-wrap svg {
+      width: 100%;
+      min-width: 620px;
+      height: auto;
+      display: block;
+    }
+    .node-link { cursor: pointer; }
+    .node-link:hover rect { stroke: var(--accent); stroke-width: 2; }
+
+    footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 12px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">J+V</span>
+        <span>Java 前后端分离部署指南</span>
+      </div>
+      <div class="top-actions">
+        <div class="progress-pill" aria-live="polite">
+          <span>部署进度</span>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <strong id="progressText">0/12</strong>
+        </div>
+        <div class="theme-group" role="group" aria-label="主题切换">
+          <button type="button" class="theme-btn" data-theme="light dark" aria-pressed="true">跟随系统</button>
+          <button type="button" class="theme-btn" data-theme="light" aria-pressed="false">浅色</button>
+          <button type="button" class="theme-btn" data-theme="dark" aria-pressed="false">深色</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="目录导航">
+      <p class="toc-title">目录导航</p>
+      <ul class="toc-list" id="tocList">
+        <li><a href="#overview">1. 架构与互动生成器</a></li>
+        <li><a href="#matrix">2. 平台选型对比</a></li>
+        <li><a href="#prep">3. 部署前代码适配</a></li>
+        <li><a href="#db">4. Step 1 · 数据库</a></li>
+        <li><a href="#backend">5. Step 2 · 后端部署</a></li>
+        <li><a href="#frontend">6. Step 3 · 前端部署</a></li>
+        <li><a href="#verify">7. 联调验证与排查</a></li>
+        <li><a href="#pause">8. 域名、安全与暂停控费</a></li>
+        <li><a href="#templates">9. 配置模板附录</a></li>
+      </ul>
+    </nav>
+
+    <main class="main">
+      <section class="hero">
+        <div class="hero-eyebrow">开源通用实战教程 · 可离线单文件版</div>
+        <h1>Java 前后端分离项目免费/低成本云端部署指南</h1>
+        <p>面向 <strong>Spring Boot（Java 21 / MySQL 兼容）+ Vue / React（Vite）</strong> 的通用部署手册。按「数据库 → 后端 → 前端」顺序拆解，同时覆盖 <strong>Railway + Render</strong> 双后端方案与 <strong>Cloudflare Pages + Vercel</strong> 双前端方案，支持参数实时替换、步骤勾选进度保存和一键复制命令。</p>
+        <div class="hero-meta">
+          <span class="chip">数据库：TiDB Cloud Starter</span>
+          <span class="chip">后端：Railway / Render</span>
+          <span class="chip">前端：Cloudflare Pages / Vercel</span>
+          <span class="chip">适用：Monorepo / 多仓库</span>
+        </div>
+      </section>
+
+      <!-- 1. Overview & Live Generator -->
+      <section class="section-card" id="overview">
+        <h2><span class="step-num">1</span>架构总览与参数实时生成器</h2>
+        <p class="section-sub">点击架构图中的任意模块可直达对应部署步骤。在下方填入你的真实占位参数，全文所有 JDBC URL、环境变量与 <code>curl</code> 验证命令会自动同步更新。</p>
+
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 780 175" role="img" aria-label="前后端分离部署架构图">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" opacity="0.6" />
+              </marker>
+            </defs>
+            <!-- User -->
+            <g transform="translate(10,55)">
+              <rect width="120" height="65" rx="10" fill="var(--surface-2)" stroke="var(--border-strong)" />
+              <text x="60" y="29" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">浏览器 / 手机</text>
+              <text x="60" y="48" text-anchor="middle" fill="var(--muted)" font-size="11">HTTPS 访问</text>
+            </g>
+            <!-- Frontend -->
+            <a href="#frontend" class="node-link">
+              <g transform="translate(190,14)">
+                <rect width="175" height="64" rx="10" fill="var(--accent-bg)" stroke="var(--border-strong)" />
+                <text x="87" y="28" text-anchor="middle" fill="var(--accent)" font-size="13" font-weight="700">管理端 SPA</text>
+                <text x="87" y="47" text-anchor="middle" fill="var(--muted)" font-size="11">Cloudflare Pages / Vercel</text>
+              </g>
+            </a>
+            <a href="#frontend" class="node-link">
+              <g transform="translate(190,96)">
+                <rect width="175" height="64" rx="10" fill="var(--accent-bg)" stroke="var(--border-strong)" />
+                <text x="87" y="28" text-anchor="middle" fill="var(--accent)" font-size="13" font-weight="700">移动端 / H5 SPA</text>
+                <text x="87" y="47" text-anchor="middle" fill="var(--muted)" font-size="11">Vercel / Cloudflare Pages</text>
+              </g>
+            </a>
+            <!-- Backend -->
+            <a href="#backend" class="node-link">
+              <g transform="translate(425,52)">
+                <rect width="160" height="70" rx="10" fill="var(--success-bg)" stroke="var(--border-strong)" />
+                <text x="80" y="30" text-anchor="middle" fill="var(--success)" font-size="13" font-weight="700">Spring Boot API</text>
+                <text x="80" y="49" text-anchor="middle" fill="var(--muted)" font-size="11">Railway / Render (512MB)</text>
+              </g>
+            </a>
+            <!-- DB -->
+            <a href="#db" class="node-link">
+              <g transform="translate(635,52)">
+                <rect width="135" height="70" rx="10" fill="var(--warn-bg)" stroke="var(--border-strong)" />
+                <text x="67" y="30" text-anchor="middle" fill="var(--warn)" font-size="13" font-weight="700">TiDB Cloud</text>
+                <text x="67" y="49" text-anchor="middle" fill="var(--muted)" font-size="11">MySQL 兼容 · TLS</text>
+              </g>
+            </a>
+            <!-- Arrows -->
+            <line x1="130" y1="78" x2="188" y2="48" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="130" y1="98" x2="188" y2="126" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="365" y1="48" x2="423" y2="78" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="365" y1="126" x2="423" y2="98" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="585" y1="87" x2="633" y2="87" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)" />
+            <text x="394" y="42" text-anchor="middle" fill="var(--muted)" font-size="11">CORS</text>
+            <text x="609" y="79" text-anchor="middle" fill="var(--muted)" font-size="11">4000</text>
+          </svg>
+        </div>
+
+        <div class="callout">
+          <strong>实时参数替换（仅保存在你的浏览器本地，不会上传）：</strong>修改下方输入框，文档中的连接串和验证命令会自动更新。
+        </div>
+        <div class="config-grid">
+          <label class="field">TiDB Host
+            <input id="cfgDbHost" type="text" value="gateway01.ap-southeast-1.prod.aws.tidbcloud.com" />
+          </label>
+          <label class="field">数据库名 (DB Name)
+            <input id="cfgDbName" type="text" value="your_app" />
+          </label>
+          <label class="field">后端公网域名 (无协议/无末尾斜杠)
+            <input id="cfgBackend" type="text" value="your-app-backend.up.railway.app" />
+          </label>
+          <label class="field">前端公网域名 (用于 CORS 验证)
+            <input id="cfgFrontend" type="text" value="your-app-admin.pages.dev" />
+          </label>
+        </div>
+      </section>
+
+      <!-- 2. Matrix -->
+      <section class="section-card" id="matrix">
+        <h2><span class="step-num">2</span>平台选型对比矩阵</h2>
+        <p class="section-sub">先确认 SQL 方言（MySQL vs PostgreSQL），再选后端容器（至少 512MB RAM）与静态托管平台。</p>
+
+        <div class="tabs" id="matrixTabs">
+          <div class="tablist" role="tablist" aria-label="平台层对比">
+            <button type="button" role="tab" id="mtab-db" aria-selected="true">数据库</button>
+            <button type="button" role="tab" id="mtab-be" aria-selected="false">后端容器</button>
+            <button type="button" role="tab" id="mtab-fe" aria-selected="false">前端静态托管</button>
+          </div>
+          <div role="tabpanel" aria-labelledby="mtab-db" tabindex="0">
+            <div class="tab-panel-inner">
+              <div class="callout warn">
+                <strong>方言避坑：</strong>MySQL 8 项目（使用 <code>mysql-connector-j</code> / <code>flyway-mysql</code>）<strong>不能直接迁到 Neon 或 Supabase</strong>（二者为 PostgreSQL），需要 MySQL 兼容服务。
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>方案</th><th>方言</th><th>免费特性</th><th>说明与注意</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>TiDB Cloud Starter</strong></td><td><span class="tag green">MySQL 兼容</span></td><td>Serverless 自动缩容到 0</td><td>推荐；端口 <code>4000</code>，强制 TLS（需 <code>sslMode=VERIFY_IDENTITY</code>）</td></tr>
+                    <tr><td><strong>Railway 内置 MySQL</strong></td><td><span class="tag green">MySQL 8</span></td><td>共用月度额度</td><td>与后端同内网低延迟，但常驻容器会消耗额度</td></tr>
+                    <tr><td><strong>Neon / Supabase</strong></td><td><span class="tag blue">PostgreSQL</span></td><td>免费层友好</td><td>仅适合 PostgreSQL 项目，不兼容 MySQL SQL</td></tr>
+                    <tr><td><strong>H2 嵌入式库</strong></td><td><span class="tag amber">仅演示</span></td><td>零外部依赖</td><td>重启或重部署会丢数据（除非挂持久化 Volume）</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div role="tabpanel" aria-labelledby="mtab-be" hidden="until-found">
+            <div class="tab-panel-inner">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>平台</th><th>内存</th><th>计费</th><th>休眠/冷启动</th><th>适合场景</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Railway</strong></td><td>512MB 起</td><td>月度额度按量扣费</td><td>启动与唤醒较快，可选 Serverless 休眠</td><td>主后端 / 联调演示</td></tr>
+                    <tr><td><strong>Render Free</strong></td><td>512MB</td><td>长期免费（限小时数）</td><td>空闲 15 分钟休眠；首次启动约 1.5～3 分钟，唤醒约 30～90 秒</td><td>备用后端 / 长期免费挂着</td></tr>
+                    <tr><td><strong>Oracle ARM（进阶）</strong></td><td>最高 12GB+</td><td>长期免费</td><td>不休眠</td><td>愿意自己运维 Linux + Nginx + Docker</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="section-sub" style="margin-bottom:0">避坑：256MB 免费容器跑 Spring Boot 极易 OOM；Google Colab 会定时回收且无固定域名，不适合做长期后端。</p>
+            </div>
+          </div>
+          <div role="tabpanel" aria-labelledby="mtab-fe" hidden="until-found">
+            <div class="tab-panel-inner">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>平台</th><th>商用友好</th><th>流量</th><th>SPA 回退</th><th>域名绑定</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Cloudflare Pages</strong></td><td><span class="tag green">友好</span></td><td>不限静态流量</td><td>原生 <code>public/_redirects</code></td><td>域名在 Cloudflare 时自动配 DNS + HTTPS</td></tr>
+                    <tr><td><strong>Vercel</strong></td><td><span class="tag amber">Hobby 偏个人</span></td><td>有月度上限</td><td>History 模式需 <code>vercel.json</code></td><td>导入体验极佳；外部 DNS 配 <code>CNAME</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Prep Checklist -->
+      <section class="section-card" id="prep">
+        <h2><span class="step-num">3</span>部署前代码适配清单</h2>
+        <div class="accordion-header">
+          <p class="section-sub" style="margin:0">完成以下自检项，能提前避开绝大多数线上启动失败与跨域问题（勾选状态本地自动保存）。</p>
+          <button type="button" class="btn-subtle" id="resetChecks">重置进度</button>
+        </div>
+        <ul class="checklist" id="prepChecklist">
+          <li class="check-item"><input type="checkbox" data-check="df" /><span>后端已编写多阶段 <code>Dockerfile</code>，并加入 512MB 友好的 <code>JAVA_OPTS</code>（<code>-XX:+UseSerialGC -Xms128m -Xmx320m -XX:MaxMetaspaceSize=128m</code>）。</span></li>
+          <li class="check-item"><input type="checkbox" data-check="port" /><span><code>application.yml</code> 使用 <code>server.port: ${PORT:8080}</code> 动态读取端口（兼容 Railway <code>8080</code> 与 Render <code>10000</code>）。</span></li>
+          <li class="check-item"><input type="checkbox" data-check="health" /><span>已引入 Actuator 并暴露 <code>/actuator/health</code> 供平台健康检查。</span></li>
+          <li class="check-item"><input type="checkbox" data-check="env" /><span>数据库地址、JWT 密钥、加密密钥、演示数据开关已改为环境变量注入。</span></li>
+          <li class="check-item"><input type="checkbox" data-check="cors" /><span>CORS 配置允许前端公网域名（多域名避免直接用逗号拼进单个 YAML 列表项）。</span></li>
+          <li class="check-item"><input type="checkbox" data-check="vite" /><span>前端所有 API / 刷新 Token / SSE（<code>EventSource</code>）请求已统一读取 <code>VITE_API_BASE</code>。</span></li>
+          <li class="check-item"><input type="checkbox" data-check="spa" /><span>已准备 SPA 路由回退：Cloudflare Pages 用 <code>public/_redirects</code>，Vercel 用 <code>vercel.json</code>。</span></li>
+        </ul>
+      </section>
+
+      <!-- 4. Database -->
+      <section class="section-card" id="db">
+        <h2><span class="step-num">4</span>Step 1 · 部署数据库（TiDB Cloud Starter）</h2>
+        <p class="section-sub">先完成数据库创建，拿到带 TLS 的 JDBC URL 后再去部署后端。</p>
+        <ol class="steps">
+          <li>登录 TiDB Cloud 控制台，点击 <strong>Create Resource</strong>，套餐选 <strong>Starter</strong>，Compatibility Mode 保持 <strong>MySQL Compatible</strong>，Region 尽量选离后端最近的区域。</li>
+          <li>实例就绪后点右上角 <strong>Connect</strong> → 选择 JDBC / MySQL Client → 点击 <strong>Generate Password</strong> 并保存密码（只完整显示一次）。记录 <code>Host</code>、<code>Port</code>（固定 <code>4000</code>）与带前缀的 <code>User</code>。</li>
+          <li>打开左侧 <strong>SQL Editor</strong>，先创建业务数据库：</li>
+        </ol>
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>SQL · 创建数据库</span>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="codeCreateDb" aria-label="复制建库 SQL">
+                <span class="icon-copy" aria-hidden="true">复制</span><span class="icon-check" aria-hidden="true">已复制</span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre><code id="codeCreateDb" data-tpl="CREATE DATABASE {{dbName}} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"></code></pre>
+        </div>
+        <ol class="steps" style="counter-reset: step 3;">
+          <li>拼接 Spring Boot 生产环境的 <code>SPRING_DATASOURCE_URL</code>（<strong>必须带 <code>sslMode=VERIFY_IDENTITY</code></strong>，不要填 <code>useSSL=false</code>）：</li>
+        </ol>
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>JDBC URL</span>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="codeJdbcUrl" aria-label="复制 JDBC URL">
+                <span class="icon-copy" aria-hidden="true">复制</span><span class="icon-check" aria-hidden="true">已复制</span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre><code id="codeJdbcUrl" data-tpl="jdbc:mysql://{{dbHost}}:4000/{{dbName}}?useUnicode=true&amp;characterEncoding=utf8&amp;serverTimezone=Asia/Shanghai&amp;sslMode=VERIFY_IDENTITY"></code></pre>
+        </div>
+        <ul class="checklist">
+          <li class="check-item"><input type="checkbox" data-check="db-done" /><span>已完成建库并保存了 <code>SPRING_DATASOURCE_URL</code> / <code>USERNAME</code> / <code>PASSWORD</code>。</span></li>
+        </ul>
+      </section>
+
+      <!-- 5. Backend (Railway & Render Tabs) -->
+      <section class="section-card" id="backend">
+        <h2><span class="step-num">5</span>Step 2 · 部署后端（Railway 与 Render 双方案）</h2>
+        <p class="section-sub">切换下方标签查看 Railway 或 Render 的完整配置步骤。</p>
+
+        <div class="tabs" id="backendTabs">
+          <div class="tablist" role="tablist" aria-label="后端部署平台">
+            <button type="button" role="tab" id="btab-railway" aria-selected="true">Railway 详细步骤</button>
+            <button type="button" role="tab" id="btab-render" aria-selected="false">Render 详细步骤</button>
+          </div>
+
+          <div role="tabpanel" aria-labelledby="btab-railway" tabindex="0">
+            <div class="tab-panel-inner">
+              <ol class="steps">
+                <li>登录 Railway → <strong>New Project → Deploy from GitHub Repo</strong>，授权并选择仓库（组织仓库注意勾选组织权限）。</li>
+                <li>进入服务 <strong>Settings</strong>：将 <strong>Source → Root Directory</strong> 设为 <code>/backend</code>（单仓库后端留空）；将 <strong>Build → Builder</strong> 明确切换为 <strong><code>Dockerfile</code></strong>，否则 Railpack 扫描根目录会报识别失败。</li>
+                <li>进入 <strong>Variables</strong>，填入下方的环境变量（<strong>跳过</strong> Railway 从 <code>.env.example</code> 自动推荐的 <code>MYSQL_PASSWORD</code> / <code>MYSQL_ROOT_PASSWORD</code>，后端代码不读取它们，点 <code>×</code> 删除即可）。</li>
+                <li>点击 <strong>Deploy / Redeploy</strong>，在 Deploy Logs 中确认 Flyway 迁移完成且出现 <code>Started ...Application</code>。</li>
+                <li>进入 <strong>Settings → Networking → Public Networking</strong> → 点击 <strong>Generate Domain</strong>（端口填 <code>8080</code>），得到 <code>*.up.railway.app</code> 域名。</li>
+              </ol>
+              <div class="callout success">
+                <strong>零外部库演示模式（可选）：</strong>如果暂不建 TiDB，可将 <code>SPRING_PROFILES_ACTIVE</code> 设为 <code>default</code>（启用 H2），并配置 CORS 允许前端域名。注意容器重启后数据会重置。
+              </div>
+              <ul class="checklist">
+                <li class="check-item"><input type="checkbox" data-check="be-railway" /><span>Railway 后端已生成域名并通过 <code>/actuator/health</code> 检查。</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div role="tabpanel" aria-labelledby="btab-render" hidden="until-found">
+            <div class="tab-panel-inner">
+              <ol class="steps">
+                <li>登录 Render Dashboard → <strong>New + → Web Service</strong>，连接 GitHub 仓库。</li>
+                <li>按以下表格填写关键构建参数（<strong>最容易踩坑的是路径双拼</strong>）：</li>
+              </ol>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>配置项</th><th>填写值</th><th>说明</th></tr></thead>
+                  <tbody>
+                    <tr><td>Runtime</td><td><strong><code>Docker</code></strong></td><td>使用仓库中的多阶段 Dockerfile</td></tr>
+                    <tr><td>Region</td><td><code>Singapore</code>（或就近区）</td><td>尽量靠近 TiDB Cloud 实例区域</td></tr>
+                    <tr><td>Root Directory</td><td><code>backend</code></td><td>单仓库后端项目留空</td></tr>
+                    <tr><td>Dockerfile Path</td><td><code>./Dockerfile</code></td><td><strong>相对 Root Directory</strong>，切勿写成 <code>./backend/Dockerfile</code></td></tr>
+                    <tr><td>Docker Build Context</td><td><code>.</code></td><td>相对 Root Directory</td></tr>
+                    <tr><td>Instance Type</td><td><code>Free</code></td><td>512MB RAM，空闲 15 分钟休眠</td></tr>
+                    <tr><td>Health Check Path</td><td><code>/actuator/health</code></td><td>自动探测就绪后再切流量</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <ol class="steps" style="counter-reset: step 2;">
+                <li>在 <strong>Environment Variables</strong> 添加与 Railway 相同的数据库与密钥变量。若连向已有数据的同一 TiDB 库，将 <code>APP_DEMO_DATA</code> 设为 <strong><code>false</code></strong>；Render 会自动注入 <code>PORT=10000</code>，无需手动设置。</li>
+                <li>点击 <strong>Create Web Service</strong>。首次 Docker 构建约 1～2 分钟，Spring Boot 免费版 CPU 冷启动约 1.5～3 分钟，状态变为 <strong>Live</strong> 即完成。</li>
+              </ol>
+              <div class="callout warn">
+                <strong>并行提示：</strong>如果同时开着 Railway 和 Render 连向同一个数据库，注意两边都会跑 <code>@Scheduled</code> 定时任务；测试完建议暂停其中一边。
+              </div>
+              <ul class="checklist">
+                <li class="check-item"><input type="checkbox" data-check="be-render" /><span>Render 后端状态为 Live 并通过 <code>/actuator/health</code> 检查。</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <h3>共享环境变量模板（RAW 批量粘贴）</h3>
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>Backend ENV</span>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="codeBeEnv" aria-label="复制后端环境变量模板">
+                <span class="icon-copy" aria-hidden="true">复制</span><span class="icon-check" aria-hidden="true">已复制</span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre><code id="codeBeEnv" data-tpl="SPRING_PROFILES_ACTIVE=prod
+SPRING_DATASOURCE_URL=jdbc:mysql://{{dbHost}}:4000/{{dbName}}?useUnicode=true&amp;characterEncoding=utf8&amp;serverTimezone=Asia/Shanghai&amp;sslMode=VERIFY_IDENTITY
+SPRING_DATASOURCE_USERNAME=&lt;tidb_username&gt;
+SPRING_DATASOURCE_PASSWORD=&lt;tidb_password&gt;
+APP_ALLOWED_ORIGIN=*
+APP_DEMO_DATA=false
+JWT_SECRET=&lt;openssl rand -base64 32&gt;
+CRYPTO_KEY=&lt;openssl rand -base64 32&gt;
+HASH_SALT=&lt;openssl rand -hex 16&gt;"></code></pre>
+        </div>
+      </section>
+
+      <!-- 6. Frontend (Cloudflare Pages & Vercel Tabs) -->
+      <section class="section-card" id="frontend">
+        <h2><span class="step-num">6</span>Step 3 · 部署前端（Cloudflare Pages 与 Vercel）</h2>
+        <p class="section-sub">管理端（<code>frontend/admin</code>）与移动端（<code>frontend/h5</code>）可同放一个平台，也可分别部署。</p>
+
+        <div class="tabs" id="frontendTabs">
+          <div class="tablist" role="tablist" aria-label="前端部署平台">
+            <button type="button" role="tab" id="ftab-cf" aria-selected="true">Cloudflare Pages 步骤</button>
+            <button type="button" role="tab" id="ftab-vercel" aria-selected="false">Vercel 步骤</button>
+          </div>
+
+          <div role="tabpanel" aria-labelledby="ftab-cf" tabindex="0">
+            <div class="tab-panel-inner">
+              <div class="callout">
+                <strong>找不到 Pages 入口？</strong>Cloudflare 默认把新建入口引导到了 Workers Static Assets。请走路径：<code>Workers &amp; Pages</code> → <code>Create application</code> → <strong>滑到页面最底部</strong> → 点击 <strong><code>Get started</code> / <code>Continue to Pages</code></strong>。
+              </div>
+              <ol class="steps">
+                <li>选择 <strong>Import an existing Git repository</strong>，选中你的仓库后点 <strong>Begin setup</strong>。</li>
+                <li>填写构建参数：<code>Root directory</code> 填 <code>frontend/admin</code>（或 <code>frontend/h5</code>），<code>Build command</code> 填 <code>npm run build</code>，<code>Build output directory</code> 填 <code>dist</code>。</li>
+                <li>展开 <strong>Environment variables (advanced)</strong>，添加以下变量后点击 <strong>Save and Deploy</strong>。</li>
+                <li>（可选）在 <strong>Custom domains</strong> 绑定已托管在 Cloudflare 的子域名（自动配 DNS + HTTPS）。</li>
+              </ol>
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span>Cloudflare Pages ENV</span>
+                  <span class="copy">
+                    <button type="button" class="copy-button" command="--copy" commandfor="codeCfEnv" aria-label="复制 Cloudflare Pages 环境变量">
+                      <span class="icon-copy" aria-hidden="true">复制</span><span class="icon-check" aria-hidden="true">已复制</span>
+                    </button>
+                    <span class="tip" role="status"></span>
+                  </span>
+                </div>
+                <pre><code id="codeCfEnv" data-tpl="VITE_API_BASE=https://{{backend}}/api
+NODE_VERSION=22"></code></pre>
+              </div>
+              <ul class="checklist">
+                <li class="check-item"><input type="checkbox" data-check="fe-cf" /><span>Cloudflare Pages 构建成功，刷新子路由返回 <code>200</code>。</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div role="tabpanel" aria-labelledby="ftab-vercel" hidden="until-found">
+            <div class="tab-panel-inner">
+              <ol class="steps">
+                <li>登录 Vercel → <strong>Add New... → Project</strong> → 找到仓库并点击 <strong>Import</strong>。</li>
+                <li>Framework Preset 保持 <strong><code>Vite</code></strong>；点 <strong>Root Directory → Edit</strong>，选中 <code>frontend/h5</code>（或 <code>frontend/admin</code>）。</li>
+                <li>在 <strong>Environment Variables</strong> 中添加 <code>VITE_API_BASE</code>（值为下方地址）；若部署的是使用 <code>createWebHistory()</code> 的 SPA，<strong>务必在对应目录放置 <code>vercel.json</code></strong>（见第 9 章模板）。</li>
+                <li>点击 <strong>Deploy</strong>。如遇 Node 版本报错，在 <strong>Settings → General → Node.js Version</strong> 改为 <code>22.x</code>。</li>
+                <li>（可选）绑定自定义域名：在 <strong>Settings → Domains</strong> 添加子域名，并去 DNS 加 <code>CNAME</code> 指向 <code>cname.vercel-dns.com</code>。<strong>若 DNS 在 Cloudflare，请关闭橙色代理（设为 <code>DNS only</code> 灰云）</strong>。</li>
+              </ol>
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span>Vercel ENV</span>
+                  <span class="copy">
+                    <button type="button" class="copy-button" command="--copy" commandfor="codeVcEnv" aria-label="复制 Vercel 环境变量">
+                      <span class="icon-copy" aria-hidden="true">复制</span><span class="icon-check" aria-hidden="true">已复制</span>
+                    </button>
+                    <span class="tip" role="status"></span>
+                  </span>
+                </div>
+                <pre><code id="codeVcEnv" data-tpl="VITE_API_BASE=https://{{backend}}/api"></code></pre>
+              </div>
+              <ul class="checklist">
+                <li class="check-item"><input type="checkbox" data-check="fe-vc" /><span>Vercel 部署成功且可正常调用后端 API。</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Verify & Troubleshooting -->
+      <section class="section-card" id="verify">
+        <h2><span class="step-num">7</span>联调验证与常见报错排查</h2>
+        <p class="section-sub">先用三行 <code>curl</code> 验证连通性，再去浏览器点登录与子路由刷新。</p>
+
+        <div class="code-wrap">
+          <div class="code-head">
+            <span>bash · 三步联调验证</span>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="codeVerify" aria-label="复制验证命令">
+                <span class="icon-copy" aria-hidden="true">复制</span><span class="icon-check" aria-hidden="true">已复制</span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre><code id="codeVerify" data-tpl="# 1. 后端健康检查（期望：HTTP 200 且 status 为 UP）
+curl -sS https://{{backend}}/actuator/health
+
+# 2. CORS 预检（期望：HTTP 200 且返回 access-control-allow-origin）
+curl -i -sS -X OPTIONS &quot;https://{{backend}}/api/auth/login&quot; \
+  -H &quot;Origin: https://{{frontend}}&quot; \
+  -H &quot;Access-Control-Request-Method: POST&quot; \
+  -H &quot;Access-Control-Request-Headers: content-type&quot;
+
+# 3. 前端首页与子路由回退（期望：均为 200）
+curl -sS -o /dev/null -w &quot;ROOT:%{http_code}\n&quot; https://{{frontend}}/
+curl -sS -o /dev/null -w &quot;SUB:%{http_code}\n&quot; https://{{frontend}}/employees"></code></pre>
+        </div>
+
+        <ul class="checklist">
+          <li class="check-item"><input type="checkbox" data-check="verify-done" /><span>已完成健康检查、CORS 预检、浏览器登录与子路由刷新验证。</span></li>
+        </ul>
+
+        <div class="accordion-header" style="margin-top:18px">
+          <h3 style="margin:0">高频报错与排查（可折叠）</h3>
+          <button type="button" class="btn-subtle" commandfor="faqAccordion" command="--toggle-all" aria-expanded="false">
+            <span class="expand">全部展开</span>
+            <span class="collapse">全部收起</span>
+          </button>
+        </div>
+        <section class="accordion" id="faqAccordion" aria-label="常见报错排查">
+          <details>
+            <summary>Railway 报错：Railpack could not determine how to build the app</summary>
+            <div class="details-body">Monorepo 下默认分析了仓库根目录。进入服务 <strong>Settings → Source → Root Directory</strong> 改为 <code>/backend</code>，并将 <strong>Builder</strong> 改为 <code>Dockerfile</code> 后重新部署。</div>
+          </details>
+          <details>
+            <summary>Spring Boot 启动崩溃：java.net.UnknownHostException: mysql</summary>
+            <div class="details-body">Dockerfile 默认激活了 <code>prod</code> profile，但未配置 <code>SPRING_DATASOURCE_URL</code>，导致回退到了本地 docker-compose 的主机名 <code>mysql</code>。请在平台 Variables 填入 TiDB / MySQL 的完整 JDBC URL，或临时改用 H2。</div>
+          </details>
+          <details>
+            <summary>Render 找不到 Dockerfile 或报错路径重复</summary>
+            <div class="details-body">Render 的 <code>Dockerfile Path</code> 和 <code>Docker Build Context</code> 都是<strong>相对 Root Directory</strong> 解析的。如果 Root Directory 填了 <code>backend</code>，Dockerfile Path 只需填 <code>./Dockerfile</code>，Context 填 <code>.</code>。</div>
+          </details>
+          <details>
+            <summary>连接 TiDB Cloud 报 Communications link failure / SSL 错误</summary>
+            <div class="details-body">检查两点：① 是否已在 SQL Editor 执行 <code>CREATE DATABASE</code>；② JDBC URL 是否包含 <code>sslMode=VERIFY_IDENTITY</code>（不能用 <code>useSSL=false</code>）。</div>
+          </details>
+          <details>
+            <summary>容器反复重启（Exit Code 137 / OOM）</summary>
+            <div class="details-body">512MB 容器未限制堆内存时会被 OOM Kill。在 <code>Dockerfile</code> 中加上 <code>ENV JAVA_OPTS="-XX:+UseSerialGC -Xms128m -Xmx320m -XX:MaxMetaspaceSize=128m"</code>。</div>
+          </details>
+          <details>
+            <summary>前端刷新子页面出现 404</summary>
+            <div class="details-body">Cloudflare Pages 请确认 <code>public/_redirects</code>（内容 <code>/* /index.html 200</code>）已进入构建产物 <code>dist/_redirects</code>；Vercel 会忽略 <code>_redirects</code>，必须添加 <code>vercel.json</code> 的 <code>rewrites</code>。</div>
+          </details>
+          <details>
+            <summary>Workers 和 Pages 有什么区别？</summary>
+            <div class="details-body">Pages 专注静态站点与前端托管（开箱支持 <code>_redirects</code>，无需额外配置文件）；Workers（含 Static Assets）适合全栈 SSR、定时任务、队列、Durable Objects 等进阶场景。纯 Vite SPA 建议优先用 Pages。</div>
+          </details>
+        </section>
+      </section>
+
+      <!-- 8. Pause & Cost Control -->
+      <section class="section-card" id="pause">
+        <h2><span class="step-num">8</span>域名规划、安全习惯与“暂停不删”操作表</h2>
+        <p class="section-sub">测试完想保留全部配置但暂时不运行、不消耗额度时，按下面操作即可随时恢复。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>平台</th><th>保留不运行的操作路径</th><th>恢复方式</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Render（后端）</strong></td><td>服务 → <strong>Settings</strong> → 最下方 <strong>Suspend Web Service</strong>（可顺手关 Auto-Deploy）</td><td>点 <strong>Resume</strong></td></tr>
+              <tr><td><strong>Railway（后端）</strong></td><td>服务 → <strong>Deployments</strong> → 当前 Active 部署右侧 <code>⋯</code> → <strong>Remove</strong></td><td>点 <strong>Redeploy</strong></td></tr>
+              <tr><td><strong>Vercel（前端）</strong></td><td>项目 → <strong>Settings → General → Pause Project</strong>（停自动构建在 Git → Ignored Build Step 填 <code>exit 0</code>）</td><td>总览页点 <strong>Resume Project</strong></td></tr>
+              <tr><td><strong>Cloudflare Pages</strong></td><td><strong>Settings → Builds &amp; deployments</strong> → 关闭自动部署（静态 CDN 本身 0 闲置成本；如需拦截外网可套 Cloudflare Access）</td><td>重新开启自动部署</td></tr>
+              <tr><td><strong>TiDB Cloud Starter</strong></td><td>无需手动操作，零请求时自动缩容到 0</td><td>后端启动自动恢复</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <strong>域名规划建议：</strong>前端用子域名（<code>admin.example.com</code>、<code>h5.example.com</code>），后端保留平台默认域名或用 <code>api.example.com</code>，尽量不要把根域名 <code>@</code> 占用给单个 API 服务。<strong>安全提醒：</strong>加密密钥与 HMAC 盐值在存入真实数据后不要随意修改；正式对外时将 CORS 从 <code>*</code> 收紧到真实前端域名并关闭演示数据开关。
+        </div>
+      </section>
+
+      <!-- 9. Templates -->
+      <section class="section-card" id="templates">
+        <h2><span class="step-num">9</span>可复制配置模板附录</h2>
+        <div class="accordion-header">
+          <p class="section-sub" style="margin:0">展开任意模板，点击右上角即可一键复制。</p>
+          <button type="button" class="btn-subtle" commandfor="tplAccordion" command="--toggle-all" aria-expanded="false">
+            <span class="expand">全部展开</span>
+            <span class="collapse">全部收起</span>
+          </button>
+        </div>
+        <section class="accordion" id="tplAccordion" aria-label="配置模板">
+          <details open>
+            <summary>backend/Dockerfile（512MB 内存友好多阶段构建）</summary>
+            <div class="details-body">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span>Dockerfile</span>
+                  <span class="copy">
+                    <button type="button" class="copy-button" command="--copy" commandfor="tplDockerfile" aria-label="复制 Dockerfile">
+                      <span class="icon-copy" aria-hidden="true">复制</span><span class="icon-check" aria-hidden="true">已复制</span>
+                    </button>
+                    <span class="tip" role="status"></span>
+                  </span>
+                </div>
+                <pre><code id="tplDockerfile">FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn -q -B dependency:go-offline
+COPY src ./src
+RUN mvn -q -B package -DskipTests
+
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+COPY --from=build /app/target/app.jar app.jar
+EXPOSE 8080
+ENV SPRING_PROFILES_ACTIVE=prod
+ENV JAVA_OPTS="-XX:+UseSerialGC -Xms128m -Xmx320m -XX:MaxMetaspaceSize=128m"
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]</code></pre>
+              </div>
+            </div>
+          </details>
+          <details>
+            <summary>backend/src/main/resources/application-prod.yml</summary>
+            <div class="details-body">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span>application-prod.yml</span>
+                  <span class="copy">
+                    <button type="button" class="copy-button" command="--copy" commandfor="tplProdYml" aria-label="复制 application-prod.yml">
+                      <span class="icon-copy" aria-hidden="true">复制</span><span class="icon-check" aria-hidden="true">已复制</span>
+                    </button>
+                    <span class="tip" role="status"></span>
+                  </span>
+                </div>
+                <pre><code id="tplProdYml">server:
+  port: ${PORT:8080}
+
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+
+app:
+  demo-data: ${APP_DEMO_DATA:false}
+  cors:
+    allowed-origins:
+      - ${APP_ALLOWED_ORIGIN:*}</code></pre>
+              </div>
+            </div>
+          </details>
+          <details>
+            <summary>frontend/&lt;app&gt;/public/_redirects（Cloudflare Pages SPA 回退）</summary>
+            <div class="details-body">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span>_redirects</span>
+                  <span class="copy">
+                    <button type="button" class="copy-button" command="--copy" commandfor="tplRedirects" aria-label="复制 _redirects">
+                      <span class="icon-copy" aria-hidden="true">复制</span><span class="icon-check" aria-hidden="true">已复制</span>
+                    </button>
+                    <span class="tip" role="status"></span>
+                  </span>
+                </div>
+                <pre><code id="tplRedirects">/* /index.html 200</code></pre>
+              </div>
+            </div>
+          </details>
+          <details>
+            <summary>frontend/&lt;app&gt;/vercel.json（Vercel SPA 回退）</summary>
+            <div class="details-body">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span>vercel.json</span>
+                  <span class="copy">
+                    <button type="button" class="copy-button" command="--copy" commandfor="tplVercel" aria-label="复制 vercel.json">
+                      <span class="icon-copy" aria-hidden="true">复制</span><span class="icon-check" aria-hidden="true">已复制</span>
+                    </button>
+                    <span class="tip" role="status"></span>
+                  </span>
+                </div>
+                <pre><code id="tplVercel">{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}</code></pre>
+              </div>
+            </div>
+          </details>
+          <details>
+            <summary>随机密钥生成命令（openssl）</summary>
+            <div class="details-body">
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span>bash</span>
+                  <span class="copy">
+                    <button type="button" class="copy-button" command="--copy" commandfor="tplSecrets" aria-label="复制密钥生成命令">
+                      <span class="icon-copy" aria-hidden="true">复制</span><span class="icon-check" aria-hidden="true">已复制</span>
+                    </button>
+                    <span class="tip" role="status"></span>
+                  </span>
+                </div>
+                <pre><code id="tplSecrets"># JWT 签名密钥（≥32 字节）
+openssl rand -base64 32
+
+# AES-256 加密密钥（严格 32 字节 Base64）
+openssl rand -base64 32
+
+# HMAC 哈希检索盐值
+openssl rand -hex 16</code></pre>
+              </div>
+            </div>
+          </details>
+        </section>
+      </section>
+
+      <footer>
+        <p>Java 前后端分离项目部署指南 · 单文件离线交互版 · 同步提供 Markdown 版 <code>docs/deployment-guide.md</code></p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // 1. Theme toggle (System / Light / Dark)
+    const metaScheme = document.querySelector('meta[name="color-scheme"]');
+    const themeBtns = [...document.querySelectorAll('.theme-btn')];
+    function applyTheme(val, save = true) {
+      metaScheme.content = val;
+      themeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === val)));
+      if (save) {
+        try {
+          if (val === 'light dark') localStorage.removeItem('deploy-guide-theme');
+          else localStorage.setItem('deploy-guide-theme', val);
+        } catch {}
+      }
+    }
+    try {
+      const savedTheme = localStorage.getItem('deploy-guide-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') applyTheme(savedTheme, false);
+    } catch {}
+    themeBtns.forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.theme)));
+
+    // 2. Live Template Substitution
+    const inputs = {
+      dbHost: document.getElementById('cfgDbHost'),
+      dbName: document.getElementById('cfgDbName'),
+      backend: document.getElementById('cfgBackend'),
+      frontend: document.getElementById('cfgFrontend'),
+    };
+    const tplNodes = [...document.querySelectorAll('[data-tpl]')];
+    function renderTemplates() {
+      const vals = {
+        dbHost: (inputs.dbHost.value.trim() || 'gateway01.example.tidbcloud.com'),
+        dbName: (inputs.dbName.value.trim() || 'your_app'),
+        backend: (inputs.backend.value.trim().replace(/^https?:\/\//, '').replace(/\/+$/, '') || 'your-app-backend.up.railway.app'),
+        frontend: (inputs.frontend.value.trim().replace(/^https?:\/\//, '').replace(/\/+$/, '') || 'your-app-admin.pages.dev'),
+      };
+      for (const el of tplNodes) {
+        el.textContent = el.dataset.tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => vals[k] ?? '');
+      }
+    }
+    Object.values(inputs).forEach(i => i.addEventListener('input', renderTemplates));
+    renderTemplates();
+
+    // 3. Persistent Checklist + Progress Bar
+    const CHECK_KEY = 'deploy-guide-checks-v1';
+    const checkInputs = [...document.querySelectorAll('input[data-check]')];
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    let checkState = {};
+    try { checkState = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}') || {}; } catch {}
+    function syncProgress() {
+      let done = 0;
+      for (const cb of checkInputs) {
+        const checked = !!checkState[cb.dataset.check];
+        cb.checked = checked;
+        cb.closest('.check-item')?.classList.toggle('done', checked);
+        if (checked) done++;
+      }
+      const total = checkInputs.length;
+      progressText.textContent = `${done}/${total}`;
+      progressFill.style.width = `${total ? Math.round((done / total) * 100) : 0}%`;
+    }
+    checkInputs.forEach(cb => {
+      cb.addEventListener('change', () => {
+        checkState[cb.dataset.check] = cb.checked;
+        try { localStorage.setItem(CHECK_KEY, JSON.stringify(checkState)); } catch {}
+        syncProgress();
+      });
+    });
+    document.getElementById('resetChecks').addEventListener('click', () => {
+      checkState = {};
+      try { localStorage.removeItem(CHECK_KEY); } catch {}
+      syncProgress();
+    });
+    syncProgress();
+
+    // 4. Accessible Tabs (+ beforematch sync)
+    document.querySelectorAll('.tabs').forEach(root => {
+      const tabs = [...root.querySelectorAll('[role="tab"]')];
+      const panels = [...root.querySelectorAll('[role="tabpanel"]')];
+      function selectTab(targetTab) {
+        tabs.forEach(t => {
+          const sel = t === targetTab;
+          t.setAttribute('aria-selected', String(sel));
+          t.tabIndex = sel ? 0 : -1;
+        });
+        panels.forEach(p => {
+          const match = p.getAttribute('aria-labelledby') === targetTab.id;
+          if (match) {
+            p.hidden = false;
+            p.setAttribute('tabindex', '0');
+          } else {
+            p.hidden = 'until-found';
+            p.removeAttribute('tabindex');
+          }
+        });
+        targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+      tabs.forEach((tab, idx) => {
+        tab.tabIndex = tab.getAttribute('aria-selected') === 'true' ? 0 : -1;
+        tab.addEventListener('click', () => selectTab(tab));
+        tab.addEventListener('keydown', e => {
+          let next = null;
+          if (e.key === 'ArrowRight') next = tabs[(idx + 1) % tabs.length];
+          else if (e.key === 'ArrowLeft') next = tabs[(idx - 1 + tabs.length) % tabs.length];
+          else if (e.key === 'Home') next = tabs[0];
+          else if (e.key === 'End') next = tabs[tabs.length - 1];
+          if (next) { e.preventDefault(); selectTab(next); next.focus(); }
+        });
+      });
+      panels.forEach(p => p.addEventListener('beforematch', () => {
+        const t = document.getElementById(p.getAttribute('aria-labelledby'));
+        if (t) selectTab(t);
+      }));
+    });
+
+    // 5. Accordion Expand/Collapse All (Invoker Commands + click fallback)
+    function toggleAccordionAll(btn, target) {
+      const expand = btn.getAttribute('aria-expanded') !== 'true';
+      for (const d of target.querySelectorAll(':scope > details')) d.open = expand;
+      btn.setAttribute('aria-expanded', String(expand));
+    }
+    if (Object.hasOwn(HTMLButtonElement.prototype, 'commandForElement')) {
+      document.addEventListener('command', event => {
+        if (event.command === '--toggle-all') toggleAccordionAll(event.source, event.target);
+      }, true);
+    } else {
+      document.addEventListener('click', event => {
+        const btn = event.target.closest('button[command="--toggle-all"]');
+        if (!btn) return;
+        const target = document.getElementById(btn.getAttribute('commandfor'));
+        if (target) toggleAccordionAll(btn, target);
+      });
+    }
+    document.addEventListener('toggle', event => {
+      if (!event.target.matches('.accordion > details')) return;
+      const acc = event.target.parentElement;
+      const btn = document.querySelector(`[commandfor="${CSS.escape(acc.id)}"][command="--toggle-all"]`);
+      if (!btn) return;
+      const items = acc.querySelectorAll(':scope > details');
+      btn.setAttribute('aria-expanded', String([...items].every(d => d.open)));
+    }, true);
+
+    // 6. Accessible Copy Button (Invoker Commands + file:// fallback + VoiceOver dedup)
+    const copyTimers = new WeakMap();
+    let lastMsg = '';
+    function legacyCopy(text) {
+      const prev = document.activeElement;
+      const field = Object.assign(document.createElement('textarea'), { value: text });
+      field.setAttribute('readonly', '');
+      field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+      document.body.append(field);
+      field.select();
+      try { return document.execCommand('copy'); }
+      finally { field.remove(); prev?.focus({ preventScroll: true }); }
+    }
+    function reportCopy(btn, ok) {
+      const tip = btn.nextElementSibling;
+      clearTimeout(copyTimers.get(btn));
+      btn.removeAttribute('data-copied');
+      btn.removeAttribute('data-failed');
+      let msg = ok ? '已复制' : '复制失败';
+      if (msg === lastMsg) msg += '\u00A0';
+      lastMsg = msg;
+      tip.textContent = '';
+      void btn.offsetWidth;
+      btn.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+      requestAnimationFrame(() => { tip.textContent = msg; });
+      copyTimers.set(btn, setTimeout(() => {
+        btn.removeAttribute('data-copied');
+        btn.removeAttribute('data-failed');
+        tip.textContent = '';
+      }, 2000));
+    }
+    async function doCopy(btn, target) {
+      const text = target.matches('input, textarea') ? target.value : target.innerText.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        reportCopy(btn, true);
+      } catch {
+        reportCopy(btn, legacyCopy(text));
+      }
+    }
+    if ('CommandEvent' in window) {
+      document.addEventListener('command', e => {
+        if (e.command === '--copy') doCopy(e.source, e.target);
+      }, true);
+    } else {
+      document.addEventListener('click', e => {
+        if (e.defaultPrevented) return;
+        const btn = e.target.closest('button[command="--copy"]');
+        if (!btn) return;
+        const target = document.getElementById(btn.getAttribute('commandfor'));
+        if (target) doCopy(btn, target);
+      });
+    }
+
+    // 7. Scroll-spy TOC highlight
+    const tocLinks = [...document.querySelectorAll('#tocList a')];
+    const sections = tocLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    if ('IntersectionObserver' in window) {
+      const spy = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
+          }
+        }
+      }, { rootMargin: '-20% 0px -65% 0px' });
+      sections.forEach(s => spy.observe(s));
+    }
+  </script>
+</body>
+</html>
