@@ -1,6 +1,8 @@
 import axios from 'axios'
 
-const http = axios.create({ baseURL: '/api', timeout: 15000 })
+const API_BASE = ((import.meta.env.VITE_API_BASE as string | undefined) || '/api').replace(/\/+$/, '')
+
+const http = axios.create({ baseURL: API_BASE, timeout: 15000 })
 
 http.interceptors.request.use((cfg) => {
   const token = localStorage.getItem('ph-h5-token')

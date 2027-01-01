@@ -5,11 +5,13 @@ type Handler = (payload: any) => void
 let source: EventSource | null = null
 const listeners = new Map<string, Set<Handler>>()
 
+const API_BASE = ((import.meta.env.VITE_API_BASE as string | undefined) || '/api').replace(/\/+$/, '')
+
 export function connectSse() {
   if (source) return
   const token = tokenStorage.getAccess()
   if (!token) return
-  source = new EventSource(`/api/sse/subscribe?token=${encodeURIComponent(token)}`)
+  source = new EventSource(`${API_BASE}/sse/subscribe?token=${encodeURIComponent(token)}`)
   for (const [event, set] of listeners.entries()) {
     source.addEventListener(event, (e) => {
       try {

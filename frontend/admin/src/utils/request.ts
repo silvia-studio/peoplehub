@@ -38,8 +38,10 @@ export function setUnauthorizedHandler(fn: () => void) {
   unauthorizedHandler = fn
 }
 
+const API_BASE = ((import.meta.env.VITE_API_BASE as string | undefined) || '/api').replace(/\/+$/, '')
+
 const http: AxiosInstance = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE,
   timeout: 30000
 })
 
@@ -73,7 +75,7 @@ let refreshing: Promise<string> | null = null
 async function doRefresh(): Promise<string> {
   const refreshToken = tokenStorage.getRefresh()
   if (!refreshToken) throw new ApiError(401, '登录已过期，请重新登录', 401)
-  const res = await axios.post<ApiResult<TokenPair>>('/api/auth/refresh', { refreshToken })
+  const res = await axios.post<ApiResult<TokenPair>>(`${API_BASE}/auth/refresh`, { refreshToken })
   if (res.data?.code !== 0 || !res.data.data) {
     throw new ApiError(401, res.data?.message || '登录已过期，请重新登录', 401)
   }
