@@ -44,6 +44,7 @@ import java.util.Map;
  * 首次启动初始化：内置角色、默认管理员账号（admin / Admin1234）及可选演示数据。
  */
 @Component
+@org.springframework.core.annotation.Order(10)
 public class DataInitializer implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DataInitializer.class);

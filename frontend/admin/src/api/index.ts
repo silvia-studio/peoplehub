@@ -111,3 +111,39 @@ export const systemApi = {
 
   listAuditLogs: (params?: Record<string, unknown>) => get<PageResult<AuditLog>>('/system/audit-logs', params)
 }
+
+export const workflowApi = {
+  templates: () => get<any[]>('/workflow/templates'),
+  updateTemplate: (id: number, data: Record<string, unknown>) => put<any>(`/workflow/templates/${id}`, data),
+  tasks: (mode: 'todo' | 'done' = 'todo') => get<any[]>('/workflow/tasks', { mode }),
+  approve: (id: number, comment?: string) => post<any>(`/workflow/tasks/${id}/approve`, { comment }),
+  reject: (id: number, comment?: string) => post<any>(`/workflow/tasks/${id}/reject`, { comment }),
+  transfer: (id: number, transferToUserId: number, comment?: string) =>
+    post<any>(`/workflow/tasks/${id}/transfer`, { transferToUserId, comment }),
+  myInstances: () => get<any[]>('/workflow/instances/mine'),
+  instanceDetail: (id: number) => get<any>(`/workflow/instances/${id}`),
+  withdraw: (id: number) => post<any>(`/workflow/instances/${id}/withdraw`)
+}
+
+export const leaveApi = {
+  types: () => get<any[]>('/leave/types'),
+  balances: (params?: { year?: number; employeeId?: number; leaveTypeCode?: string }) => get<any[]>('/leave/balances', params),
+  grantAnnual: (year?: number) => post<{ granted: number }>(`/leave/balances/grant-annual${year ? '?year=' + year : ''}`),
+  adjust: (data: Record<string, unknown>) => post<void>('/leave/balances/adjust', data),
+  requests: (params?: { status?: string; employeeId?: number }) => get<any[]>('/leave/requests', params),
+  apply: (data: Record<string, unknown>) => post<any>('/leave/requests', data)
+}
+
+export const attendanceApi = {
+  shifts: () => get<any[]>('/attendance/shifts'),
+  holidays: (year?: number) => get<any[]>('/attendance/holidays', { year }),
+  saveHoliday: (data: Record<string, unknown>) => post<void>('/attendance/holidays', data),
+  deleteHoliday: (date: string) => del<void>(`/attendance/holidays/${date}`),
+  punch: (data: Record<string, unknown>) => post<void>('/attendance/punches', data),
+  overtimes: (status?: string) => get<any[]>('/attendance/overtimes', { status }),
+  applyOvertime: (data: Record<string, unknown>) => post<any>('/attendance/overtimes', data),
+  recalculate: (month: string) => post<{ processed: number }>(`/attendance/recalculate?month=${month}`),
+  daily: (month: string, employeeId?: number) => get<any[]>('/attendance/daily', { month, employeeId }),
+  monthly: (month: string) => get<any[]>('/attendance/monthly', { month }),
+  lockMonthly: (month: string, locked: boolean) => post<void>(`/attendance/monthly/lock?month=${month}&locked=${locked}`)
+}

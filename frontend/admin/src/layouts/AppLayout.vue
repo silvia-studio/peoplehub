@@ -82,7 +82,7 @@ import {
   useMessage, type MenuOption
 } from 'naive-ui'
 import {
-  BarChartOutline, BusinessOutline, DocumentTextOutline, GitCompareOutline,
+  BarChartOutline, BusinessOutline, CalendarOutline, CheckmarkDoneOutline, DocumentTextOutline, GitCompareOutline, TimeOutline,
   MoonOutline, PeopleOutline, SettingsOutline, SunnyOutline
 } from '@vicons/ionicons5'
 import { useAuthStore } from '@/stores/auth'
@@ -106,6 +106,9 @@ const menuOptions = computed<MenuOption[]>(() => {
   if (auth.hasPerm('employee:view')) items.push({ label: '员工花名册', key: '/employees', icon: icon(PeopleOutline) })
   if (auth.hasPerm('change:view')) items.push({ label: '人事异动', key: '/changes', icon: icon(GitCompareOutline) })
   if (auth.hasPerm('contract:view')) items.push({ label: '劳动合同', key: '/contracts', icon: icon(DocumentTextOutline) })
+  if (auth.hasPerm('workflow:view')) items.push({ label: '审批中心', key: '/workflow', icon: icon(CheckmarkDoneOutline) })
+  if (auth.hasPerm('leave:view')) items.push({ label: '假期管理', key: '/leave', icon: icon(CalendarOutline) })
+  if (auth.hasPerm('attendance:view')) items.push({ label: '考勤管理', key: '/attendance', icon: icon(TimeOutline) })
 
   const sysChildren: MenuOption[] = []
   if (auth.hasPerm('system:user')) sysChildren.push({ label: '用户管理', key: '/system/users' })

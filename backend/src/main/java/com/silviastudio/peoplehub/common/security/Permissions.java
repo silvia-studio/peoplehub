@@ -24,6 +24,17 @@ public final class Permissions {
     public static final String CONTRACT_VIEW = "contract:view";
     public static final String CONTRACT_EDIT = "contract:edit";
 
+    public static final String WORKFLOW_VIEW = "workflow:view";
+    public static final String WORKFLOW_CONFIG = "workflow:config";
+
+    public static final String LEAVE_VIEW = "leave:view";
+    public static final String LEAVE_APPLY = "leave:apply";
+    public static final String LEAVE_MANAGE = "leave:manage";
+
+    public static final String ATTENDANCE_VIEW = "attendance:view";
+    public static final String ATTENDANCE_PUNCH = "attendance:punch";
+    public static final String ATTENDANCE_MANAGE = "attendance:manage";
+
     public static final String SYSTEM_USER = "system:user";
     public static final String SYSTEM_ROLE = "system:role";
     public static final String SYSTEM_AUDIT = "system:audit";
@@ -55,6 +66,20 @@ public final class Permissions {
             new Group("合同", List.of(
                     new Item(CONTRACT_VIEW, "查看劳动合同"),
                     new Item(CONTRACT_EDIT, "维护劳动合同")
+            )),
+            new Group("审批", List.of(
+                    new Item(WORKFLOW_VIEW, "查看与处理审批"),
+                    new Item(WORKFLOW_CONFIG, "配置审批流程模板")
+            )),
+            new Group("假期", List.of(
+                    new Item(LEAVE_VIEW, "查看假期与申请"),
+                    new Item(LEAVE_APPLY, "发起请假申请"),
+                    new Item(LEAVE_MANAGE, "管理假期类型与额度")
+            )),
+            new Group("考勤", List.of(
+                    new Item(ATTENDANCE_VIEW, "查看考勤与月报"),
+                    new Item(ATTENDANCE_PUNCH, "打卡与申请加班"),
+                    new Item(ATTENDANCE_MANAGE, "排班/重算/锁定月报")
             )),
             new Group("系统", List.of(
                     new Item(SYSTEM_USER, "用户管理"),
