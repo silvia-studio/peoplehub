@@ -160,3 +160,34 @@ export const payrollApi = {
   slips: (batchId: number) => get<any[]>(`/payroll/batches/${batchId}/slips`),
   mySlips: (password: string) => post<any[]>('/payroll/my-slips', { password })
 }
+
+export const tenantApi = {
+  list: () => get<any[]>('/tenants'),
+  create: (data: Record<string, unknown>) => post<void>('/tenants', data),
+  update: (id: number, data: Record<string, unknown>) => put<void>(`/tenants/${id}`, data)
+}
+
+export const recruitApi = {
+  jobs: () => get<any[]>('/recruit/jobs'),
+  createJob: (data: Record<string, unknown>) => post<void>('/recruit/jobs', data),
+  candidates: (jobId?: number) => get<any[]>('/recruit/candidates', { jobId }),
+  createCandidate: (data: Record<string, unknown>) => post<void>('/recruit/candidates', data),
+  moveStage: (id: number, stage: string) => put<void>(`/recruit/candidates/${id}/stage`, { stage }),
+  convertOnboard: (id: number, data: Record<string, unknown>) => post<any>(`/recruit/candidates/${id}/convert-onboard`, data)
+}
+
+export const perfApi = {
+  cycles: () => get<any[]>('/perf/cycles'),
+  createCycle: (data: Record<string, unknown>) => post<void>('/perf/cycles', data),
+  reviews: (cycleId?: number) => get<any[]>('/perf/reviews', { cycleId }),
+  selfEval: (id: number, data: Record<string, unknown>) => put<void>(`/perf/reviews/${id}/self`, data),
+  managerEval: (id: number, data: Record<string, unknown>) => put<void>(`/perf/reviews/${id}/manager`, data)
+}
+
+export const integrationApi = {
+  list: () => get<any[]>('/integrations'),
+  create: (data: Record<string, unknown>) => post<void>('/integrations', data),
+  remove: (id: number) => del<void>(`/integrations/${id}`),
+  test: (id: number) => post<{ success: boolean; message: string }>(`/integrations/${id}/test`),
+  logs: () => get<any[]>('/integrations/logs')
+}
