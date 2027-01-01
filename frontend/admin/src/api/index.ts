@@ -147,3 +147,16 @@ export const attendanceApi = {
   monthly: (month: string) => get<any[]>('/attendance/monthly', { month }),
   lockMonthly: (month: string, locked: boolean) => post<void>(`/attendance/monthly/lock?month=${month}&locked=${locked}`)
 }
+
+export const payrollApi = {
+  schemes: () => get<any[]>('/payroll/schemes'),
+  saveScheme: (data: Record<string, unknown>) => post<any>('/payroll/schemes', data),
+  profiles: () => get<any[]>('/payroll/profiles'),
+  saveProfile: (data: Record<string, unknown>) => post<any>('/payroll/profiles', data),
+  batches: () => get<any[]>('/payroll/batches'),
+  runBatch: (month: string) => post<any>(`/payroll/batches/run?month=${month}`),
+  lockBatch: (id: number) => post<any>(`/payroll/batches/${id}/lock`),
+  payBatch: (id: number) => post<any>(`/payroll/batches/${id}/pay`),
+  slips: (batchId: number) => get<any[]>(`/payroll/batches/${batchId}/slips`),
+  mySlips: (password: string) => post<any[]>('/payroll/my-slips', { password })
+}

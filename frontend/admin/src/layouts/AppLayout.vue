@@ -82,7 +82,7 @@ import {
   useMessage, type MenuOption
 } from 'naive-ui'
 import {
-  BarChartOutline, BusinessOutline, CalendarOutline, CheckmarkDoneOutline, DocumentTextOutline, GitCompareOutline, TimeOutline,
+  BarChartOutline, BusinessOutline, CalendarOutline, CheckmarkDoneOutline, DocumentTextOutline, GitCompareOutline, TimeOutline, WalletOutline,
   MoonOutline, PeopleOutline, SettingsOutline, SunnyOutline
 } from '@vicons/ionicons5'
 import { useAuthStore } from '@/stores/auth'
@@ -109,6 +109,7 @@ const menuOptions = computed<MenuOption[]>(() => {
   if (auth.hasPerm('workflow:view')) items.push({ label: '审批中心', key: '/workflow', icon: icon(CheckmarkDoneOutline) })
   if (auth.hasPerm('leave:view')) items.push({ label: '假期管理', key: '/leave', icon: icon(CalendarOutline) })
   if (auth.hasPerm('attendance:view')) items.push({ label: '考勤管理', key: '/attendance', icon: icon(TimeOutline) })
+  if (auth.hasPerm('payroll:view')) items.push({ label: '薪资核算', key: '/payroll', icon: icon(WalletOutline) })
 
   const sysChildren: MenuOption[] = []
   if (auth.hasPerm('system:user')) sysChildren.push({ label: '用户管理', key: '/system/users' })

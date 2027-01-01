@@ -35,6 +35,11 @@ public final class Permissions {
     public static final String ATTENDANCE_PUNCH = "attendance:punch";
     public static final String ATTENDANCE_MANAGE = "attendance:manage";
 
+    public static final String PAYROLL_VIEW = "payroll:view";
+    public static final String PAYROLL_CONFIG = "payroll:config";
+    public static final String PAYROLL_RUN = "payroll:run";
+    public static final String PAYROLL_LOCK = "payroll:lock";
+
     public static final String SYSTEM_USER = "system:user";
     public static final String SYSTEM_ROLE = "system:role";
     public static final String SYSTEM_AUDIT = "system:audit";
@@ -80,6 +85,12 @@ public final class Permissions {
                     new Item(ATTENDANCE_VIEW, "查看考勤与月报"),
                     new Item(ATTENDANCE_PUNCH, "打卡与申请加班"),
                     new Item(ATTENDANCE_MANAGE, "排班/重算/锁定月报")
+            )),
+            new Group("薪资", List.of(
+                    new Item(PAYROLL_VIEW, "查看薪资批次与工资条"),
+                    new Item(PAYROLL_CONFIG, "配置社保方案与薪资档案"),
+                    new Item(PAYROLL_RUN, "执行月度算薪"),
+                    new Item(PAYROLL_LOCK, "锁定与发放薪资")
             )),
             new Group("系统", List.of(
                     new Item(SYSTEM_USER, "用户管理"),

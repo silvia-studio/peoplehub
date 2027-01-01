@@ -19,6 +19,7 @@ const routes: RouteRecordRaw[] = [
       { path: 'workflow', name: 'Workflow', component: () => import('@/views/workflow/WorkflowView.vue'), meta: { title: '审批中心', perm: 'workflow:view' } },
       { path: 'leave', name: 'Leave', component: () => import('@/views/leave/LeaveView.vue'), meta: { title: '假期管理', perm: 'leave:view' } },
       { path: 'attendance', name: 'Attendance', component: () => import('@/views/attendance/AttendanceView.vue'), meta: { title: '考勤管理', perm: 'attendance:view' } },
+      { path: 'payroll', name: 'Payroll', component: () => import('@/views/payroll/PayrollView.vue'), meta: { title: '薪资核算', perm: 'payroll:view' } },
       { path: 'system/users', name: 'SysUsers', component: () => import('@/views/system/UserView.vue'), meta: { title: '用户管理', perm: 'system:user' } },
       { path: 'system/roles', name: 'SysRoles', component: () => import('@/views/system/RoleView.vue'), meta: { title: '角色与权限', perm: 'system:role' } },
       { path: 'system/audit', name: 'SysAudit', component: () => import('@/views/system/AuditLogView.vue'), meta: { title: '审计日志', perm: 'system:audit' } },
