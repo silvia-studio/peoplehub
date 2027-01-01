@@ -31,6 +31,7 @@
           <n-breadcrumb-item v-if="route.meta.title">{{ route.meta.title }}</n-breadcrumb-item>
         </n-breadcrumb>
         <n-space align="center" :size="12">
+          <NotificationBell />
           <n-button quaternary circle @click="app.toggleTheme()" :title="app.dark ? '切换亮色' : '切换暗色'">
             <template #icon>
               <n-icon><SunnyOutline v-if="app.dark" /><MoonOutline v-else /></n-icon>
@@ -82,12 +83,13 @@ import {
   useMessage, type MenuOption
 } from 'naive-ui'
 import {
-  BarChartOutline, BusinessOutline, CalendarOutline, CheckmarkDoneOutline, DocumentTextOutline, GitCompareOutline, TimeOutline, WalletOutline, BriefcaseOutline, TrophyOutline, CloudOutline, NotificationsOutline,
+  BarChartOutline, BusinessOutline, CalendarOutline, CheckmarkDoneOutline, DocumentTextOutline, GitCompareOutline, TimeOutline, WalletOutline, BriefcaseOutline, TrophyOutline, CloudOutline, NotificationsOutline, CloudUploadOutline,
   MoonOutline, PeopleOutline, SettingsOutline, SunnyOutline
 } from '@vicons/ionicons5'
 import { useAuthStore } from '@/stores/auth'
 import { useAppStore } from '@/stores/app'
 import { authApi } from '@/api'
+import NotificationBell from '@/components/NotificationBell.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -114,6 +116,7 @@ const menuOptions = computed<MenuOption[]>(() => {
   if (auth.hasPerm('perf:view')) items.push({ label: '绩效考核', key: '/perf', icon: icon(TrophyOutline) })
   if (auth.hasPerm('tenant:manage')) items.push({ label: '多租户', key: '/tenants', icon: icon(CloudOutline) })
   if (auth.hasPerm('integration:manage')) items.push({ label: '消息集成', key: '/integrations', icon: icon(NotificationsOutline) })
+  items.push({ label: '任务中心', key: '/file-tasks', icon: icon(CloudUploadOutline) })
 
   const sysChildren: MenuOption[] = []
   if (auth.hasPerm('system:user')) sysChildren.push({ label: '用户管理', key: '/system/users' })

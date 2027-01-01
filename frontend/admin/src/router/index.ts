@@ -24,6 +24,7 @@ const routes: RouteRecordRaw[] = [
       { path: 'perf', name: 'Perf', component: () => import('@/views/perf/PerfView.vue'), meta: { title: '绩效考核', perm: 'perf:view' } },
       { path: 'tenants', name: 'Tenants', component: () => import('@/views/tenant/TenantView.vue'), meta: { title: '多租户管理', perm: 'tenant:manage' } },
       { path: 'integrations', name: 'Integrations', component: () => import('@/views/integration/IntegrationView.vue'), meta: { title: '消息集成', perm: 'integration:manage' } },
+      { path: 'file-tasks', name: 'FileTasks', component: () => import('@/views/filetask/FileTaskView.vue'), meta: { title: '任务中心' } },
       { path: 'system/users', name: 'SysUsers', component: () => import('@/views/system/UserView.vue'), meta: { title: '用户管理', perm: 'system:user' } },
       { path: 'system/roles', name: 'SysRoles', component: () => import('@/views/system/RoleView.vue'), meta: { title: '角色与权限', perm: 'system:role' } },
       { path: 'system/audit', name: 'SysAudit', component: () => import('@/views/system/AuditLogView.vue'), meta: { title: '审计日志', perm: 'system:audit' } },

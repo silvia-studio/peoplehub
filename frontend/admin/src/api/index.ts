@@ -191,3 +191,24 @@ export const integrationApi = {
   test: (id: number) => post<{ success: boolean; message: string }>(`/integrations/${id}/test`),
   logs: () => get<any[]>('/integrations/logs')
 }
+
+export const notificationApi = {
+  list: (unreadOnly = false) => get<any[]>('/notifications', { unreadOnly, limit: 30 }),
+  unreadCount: () => get<{ count: number }>('/notifications/unread-count'),
+  markRead: (id: number) => post<void>(`/notifications/${id}/read`),
+  markAllRead: () => post<void>('/notifications/read-all')
+}
+
+export const fileTaskApi = {
+  modules: () => get<Array<{ module: string; label: string }>>('/file-tasks/modules'),
+  list: () => get<any[]>('/file-tasks'),
+  errors: (id: number) => get<any[]>(`/file-tasks/${id}/errors`),
+  downloadTemplate: (module: string) => download(`/file-tasks/templates/${module}`, undefined, `${module.toLowerCase()}-template.xlsx`),
+  downloadErrorFile: (id: number) => download(`/file-tasks/${id}/error-file`, undefined, `task-${id}-errors.xlsx`),
+  submitImport: (module: string, file: File) => {
+    const fd = new FormData()
+    fd.append('module', module)
+    fd.append('file', file)
+    return upload<any>('/file-tasks/import', fd)
+  }
+}

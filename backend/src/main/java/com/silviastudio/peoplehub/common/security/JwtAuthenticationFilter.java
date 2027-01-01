@@ -31,8 +31,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
             throws ServletException, IOException {
         String header = req.getHeader(HttpHeaders.AUTHORIZATION);
+        String token = null;
         if (header != null && header.startsWith("Bearer ")) {
-            String token = header.substring(7).trim();
+            token = header.substring(7).trim();
+        } else if ("/api/sse/subscribe".equals(req.getRequestURI())) {
+            String q = req.getParameter("token");
+            if (q != null && !q.isBlank()) token = q.trim();
+        }
+        if (token != null) {
             try {
                 Claims claims = jwtService.parse(token);
                 Long userId = Long.parseLong(claims.getSubject());
