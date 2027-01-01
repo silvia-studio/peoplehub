@@ -18,6 +18,34 @@
 
 ---
 
+## 系统界面预览
+
+### 登录页
+![登录页](./docs/screenshots/01-login.png)
+
+### 工作台（KPI · 近 12 个月趋势 · 人员分布 · 到期与待办提醒）
+![工作台](./docs/screenshots/02-dashboard.png)
+
+### 组织架构（多法人部门树 · 编制与在职人数统计）
+![组织架构](./docs/screenshots/03-org.png)
+
+### 员工花名册（脱敏手机号 · 多维筛选 · Excel 导入导出）
+![员工花名册](./docs/screenshots/04-employees.png)
+
+### 薪资核算（中国大陆五险一金 · 个税累计预扣 · 批次锁定发放）
+![薪资核算](./docs/screenshots/05-payroll.png)
+
+### 招聘看板（5 列流程 · Offer 一键转入职）
+![招聘看板](./docs/screenshots/06-recruit.png)
+
+### 员工自助端 H5（`390×844` · 打卡 / 请假 / 审批 / 二次密码解锁电子工资条）
+<p>
+  <img src="./docs/screenshots/07-h5-home.png" width="260" alt="H5 首页" />
+  <img src="./docs/screenshots/08-h5-payslip.png" width="260" alt="H5 电子工资条" />
+</p>
+
+---
+
 ## V1 已实现模块
 
 - **工作台**：在职 / 试用期 / 待入职 / 本月入离职 / 月离职率 KPI、近 12 个月入离职趋势（纯 SVG）、法人/部门/用工类型分布、4 类待办提醒（试用期 30 天内到期、合同 60 天内到期、待生效异动、待入职）
@@ -90,6 +118,18 @@ docker compose up -d --build
   - **招聘看板**（`rec_*`）：在招职位管理、5 列候选人看板流转（新投递 → 初筛 → 面试中 → 待入职 Offer → 已入职）、**Offer 一键转入职**（直连 `EmployeeService.onboard`）
   - **绩效考核**（`perf_*`）：发起考核周期自动生成全员评审单、员工自评 → 上级评分与等级评定（S/A/B/C/D）
   - **飞书 / 钉钉 / 企业微信对接**（`int_*`）：Webhook 机器人配置、HMAC-SHA256 加签签名、演练测试推送（`mock://`）与投递回执日志
+
+## 部署验证记录
+
+| 检查项 | 结果 | 说明 |
+|---|---|---|
+| `docker compose config` | 通过 | `mysql:8.0` + `backend` + `web`（Nginx 反代 `/api/`）配置合法 |
+| 后端打包 `mvn package` | 通过 | 生成可执行 `backend/target/peoplehub.jar`（Java 21） |
+| 后端测试 `mvn test` | **7/7 通过** | 覆盖 V1~V4 核心流程、数据权限隔离、加解密脱敏、个税累计预扣、审批回调、多租户与 Webhook |
+| 健康检查 `/actuator/health` | `{"status":"UP"}` | 含 Flyway V1~V4 自动建表迁移与演示数据初始化 |
+| 管理端构建 `frontend/admin` | 通过 | `vue-tsc -b && vite build`（端口 `5173`） |
+| 自助端构建 `frontend/h5` | 通过 | `vite build`（端口 `5174`，已修复 CORS 允许 `5174` 源） |
+| 真实浏览器截图验证 | 通过 | Playwright + Headless Chrome 实测登录、工作台、组织架构、花名册、薪资核算、招聘看板及 H5 打卡与二次密码解锁电子工资条 |
 
 ## 文档
 
